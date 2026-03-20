@@ -16,6 +16,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
   late AnimationController _fadeController;
   late AnimationController _slideController;
   late AnimationController _pulseController;
+  final TextEditingController _nameController = TextEditingController();
 
   late Animation<double> _fadeAnim;
   late Animation<Offset> _slideAnim;
@@ -68,6 +69,7 @@ class _WelcomeScreenState extends State<WelcomeScreen>
 
   @override
   void dispose() {
+    _nameController.dispose();
     _fadeController.dispose();
     _slideController.dispose();
     _pulseController.dispose();
@@ -75,9 +77,20 @@ class _WelcomeScreenState extends State<WelcomeScreen>
   }
 
   void _goToInstructions() {
+    final patientName = _nameController.text.trim();
+    if (patientName.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Ingresa el nombre del paciente para continuar'),
+        ),
+      );
+      return;
+    }
+
     Navigator.of(context).push(
       PageRouteBuilder(
-        pageBuilder: (_, animation, __) => const InstructionsScreen(),
+        pageBuilder: (_, animation, __) =>
+            InstructionsScreen(patientName: patientName),
         transitionsBuilder: (_, animation, __, child) {
           return FadeTransition(
             opacity: animation,
@@ -228,6 +241,32 @@ class _WelcomeScreenState extends State<WelcomeScreen>
                             ),
                           ),
                         ],
+                      ),
+                    ),
+
+                    const SizedBox(height: 16),
+
+                    TextField(
+                      controller: _nameController,
+                      textCapitalization: TextCapitalization.words,
+                      decoration: InputDecoration(
+                        hintText: 'Nombre del paciente',
+                        prefixIcon: const Icon(Icons.person_rounded),
+                        filled: true,
+                        fillColor: Colors.white.withOpacity(0.75),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 14,
+                        ),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: BorderSide.none,
+                        ),
+                      ),
+                      style: GoogleFonts.nunito(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: AppTheme.textDark,
                       ),
                     ),
 

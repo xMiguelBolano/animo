@@ -5,7 +5,8 @@ import '../widgets/animated_background.dart';
 import 'questions_screen.dart';
 
 class InstructionsScreen extends StatefulWidget {
-  const InstructionsScreen({super.key});
+  final String patientName;
+  const InstructionsScreen({super.key, required this.patientName});
 
   @override
   State<InstructionsScreen> createState() => _InstructionsScreenState();
@@ -77,7 +78,8 @@ class _InstructionsScreenState extends State<InstructionsScreen>
   void _goToQuestions() {
     Navigator.of(context).push(
       PageRouteBuilder(
-        pageBuilder: (_, animation, __) => const QuestionsScreen(),
+        pageBuilder: (_, animation, __) =>
+            QuestionsScreen(patientName: widget.patientName),
         transitionsBuilder: (_, animation, __, child) {
           return FadeTransition(
             opacity: animation,

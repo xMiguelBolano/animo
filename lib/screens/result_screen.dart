@@ -8,7 +8,8 @@ import 'welcome_screen.dart';
 
 class ResultScreen extends StatefulWidget {
   final MoodResult result;
-  const ResultScreen({super.key, required this.result});
+  final String patientName;
+  const ResultScreen({super.key, required this.result, required this.patientName});
 
   @override
   State<ResultScreen> createState() => _ResultScreenState();
@@ -114,7 +115,11 @@ class _ResultScreenState extends State<ResultScreen>
                     const SizedBox(height: 24),
 
                     // Header de resultado
-                    _ResultHeader(result: result, scoreAnim: _scoreAnim),
+                    _ResultHeader(
+                      result: result,
+                      scoreAnim: _scoreAnim,
+                      patientName: widget.patientName,
+                    ),
 
                     const SizedBox(height: 24),
 
@@ -153,11 +158,8 @@ class _ResultScreenState extends State<ResultScreen>
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Icon(Icons.refresh_rounded,
-                                color: Colors.white, size: 20),
-                            const SizedBox(width: 10),
                             Text(
-                              'Empezar de nuevo',
+                              'Finalizar prueba',
                               style: GoogleFonts.nunito(
                                 fontSize: 17,
                                 fontWeight: FontWeight.w700,
@@ -197,8 +199,13 @@ class _ResultScreenState extends State<ResultScreen>
 class _ResultHeader extends StatelessWidget {
   final MoodResult result;
   final Animation<double> scoreAnim;
+  final String patientName;
 
-  const _ResultHeader({required this.result, required this.scoreAnim});
+  const _ResultHeader({
+    required this.result,
+    required this.scoreAnim,
+    required this.patientName,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -234,7 +241,7 @@ class _ResultHeader extends StatelessWidget {
         const SizedBox(height: 14),
 
         Text(
-          'Tu estado de ánimo es',
+          '$patientName, tu estado de ánimo es',
           style: GoogleFonts.nunito(
             fontSize: 14,
             fontWeight: FontWeight.w500,
@@ -297,26 +304,10 @@ class _ScoreCard extends StatelessWidget {
                   backgroundColor: result.lightColor,
                 ),
                 child: Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        '${result.totalScore}',
-                        style: GoogleFonts.nunito(
-                          fontSize: 26,
-                          fontWeight: FontWeight.w800,
-                          color: result.color,
-                        ),
-                      ),
-                      Text(
-                        '/40',
-                        style: GoogleFonts.nunito(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w500,
-                          color: AppTheme.textLight,
-                        ),
-                      ),
-                    ],
+                  child: Icon(
+                    Icons.favorite_rounded,
+                    size: 32,
+                    color: result.color,
                   ),
                 ),
               ),
@@ -331,7 +322,7 @@ class _ScoreCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Tu puntuación',
+                  'Tu progreso emocional',
                   style: GoogleFonts.nunito(
                     fontSize: 13,
                     fontWeight: FontWeight.w500,
@@ -415,10 +406,10 @@ class _DimensionsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dimensions = [
-      _Dim('⚡ Energía', result.energyScore, const Color(0xFF6BBF7E)),
-      _Dim('😊 Positividad', result.positivityScore, const Color(0xFFE8845A)),
-      _Dim('🌿 Calma', result.calmScore, const Color(0xFF7B9EA8)),
-      _Dim('🤝 Conexión', result.connectionScore, const Color(0xFFD4A5C9)),
+      _Dim('Energía', result.energyScore, const Color(0xFF6BBF7E)),
+      _Dim('Positividad', result.positivityScore, const Color(0xFFE8845A)),
+      _Dim('Calma', result.calmScore, const Color(0xFF7B9EA8)),
+      _Dim('Conexión', result.connectionScore, const Color(0xFFD4A5C9)),
     ];
 
     return Container(
@@ -468,7 +459,7 @@ class _DimensionBar extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          mainAxisAlignment: MainAxisAlignment.start,
           children: [
             Text(
               dim.label,
@@ -476,17 +467,6 @@ class _DimensionBar extends StatelessWidget {
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
                 color: AppTheme.textMedium,
-              ),
-            ),
-            AnimatedBuilder(
-              animation: animation,
-              builder: (_, __) => Text(
-                '${(dim.value * animation.value * 100).toInt()}%',
-                style: GoogleFonts.nunito(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                  color: dim.color,
-                ),
               ),
             ),
           ],
@@ -602,19 +582,14 @@ class _TipItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Separar el emoji del texto
-    final parts = tip.split(' ');
-    final emoji = parts.first;
-    final text = parts.sublist(1).join(' ');
-
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(emoji, style: const TextStyle(fontSize: 18)),
+        Icon(Icons.check_circle_rounded, size: 18, color: color),
         const SizedBox(width: 10),
         Expanded(
           child: Text(
-            text,
+            tip,
             style: GoogleFonts.nunito(
               fontSize: 14,
               fontWeight: FontWeight.w400,

@@ -7,7 +7,8 @@ import '../models/mood_result.dart';
 import 'result_screen.dart';
 
 class QuestionsScreen extends StatefulWidget {
-  const QuestionsScreen({super.key});
+  final String patientName;
+  const QuestionsScreen({super.key, required this.patientName});
 
   @override
   State<QuestionsScreen> createState() => _QuestionsScreenState();
@@ -134,7 +135,10 @@ class _QuestionsScreenState extends State<QuestionsScreen>
 
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
-        pageBuilder: (_, animation, __) => ResultScreen(result: result),
+        pageBuilder: (_, animation, __) => ResultScreen(
+          result: result,
+          patientName: widget.patientName,
+        ),
         transitionsBuilder: (_, animation, __, child) {
           return FadeTransition(opacity: animation, child: child);
         },
@@ -308,64 +312,6 @@ class _QuestionsScreenState extends State<QuestionsScreen>
                                     _answers[_currentIndex] = val.toInt();
                                   });
                                 },
-                              ),
-
-                              const SizedBox(height: 32),
-
-                              // Indicadores de valor
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceEvenly,
-                                children: List.generate(5, (i) {
-                                  final val = i + 1;
-                                  final isSelected =
-                                      val == _answers[_currentIndex];
-                                  return AnimatedContainer(
-                                    duration: const Duration(milliseconds: 200),
-                                    width: isSelected ? 44 : 36,
-                                    height: isSelected ? 44 : 36,
-                                    decoration: BoxDecoration(
-                                      gradient: isSelected
-                                          ? AppTheme.primaryGradient
-                                          : null,
-                                      color: isSelected
-                                          ? null
-                                          : Colors.white.withOpacity(0.7),
-                                      shape: BoxShape.circle,
-                                      boxShadow: isSelected
-                                          ? [
-                                              BoxShadow(
-                                                color: AppTheme.primary
-                                                    .withOpacity(0.4),
-                                                blurRadius: 12,
-                                                offset: const Offset(0, 4),
-                                              )
-                                            ]
-                                          : null,
-                                      border: Border.all(
-                                        color: isSelected
-                                            ? Colors.transparent
-                                            : AppTheme.primaryLight
-                                                .withOpacity(0.4),
-                                        width: 1.5,
-                                      ),
-                                    ),
-                                    child: Center(
-                                      child: Text(
-                                        '$val',
-                                        style: GoogleFonts.nunito(
-                                          fontSize: isSelected ? 16 : 14,
-                                          fontWeight: isSelected
-                                              ? FontWeight.w800
-                                              : FontWeight.w500,
-                                          color: isSelected
-                                              ? Colors.white
-                                              : AppTheme.textMedium,
-                                        ),
-                                      ),
-                                    ),
-                                  );
-                                }),
                               ),
                             ],
                           ),
